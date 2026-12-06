@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AHSS B-Pillar Study</title>
+<meta name="description" content="DP600 vs. DP980 for automotive B-pillar lightweighting: analytical model, sensitivity analysis and interactive tools.">
+<meta property="og:title" content="AHSS Material Selection: DP600 vs. DP980 B-pillar">
+<meta property="og:description" content="Can a stronger steel make the B-pillar lighter without making the car less safe? Interactive engineering study by Zeynep Reyyan Karaca.">
+<meta property="og:image" content="https://zeynepreyyankaraca.github.io/ahss-b-pillar-study/assets/preview.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  engineering portfolio for an automotive internship: studio-lit, exact, confident
+   IDEA   a car-launch studio: a CAD drawing becomes a glossy black GT on a warm-lit floor, then the engineering opens up
+   PICTURE lofted GT coupé with chrome trim, B-pillar called out in red, rotating with scroll
+   COLOUR graphite stage #0e0d12, cream light #efe0cf, polished silver, ultramarine #1800AD/#3B2BFF, signal red #DF0036
+   TYPE   Inter Tight 300-600 display, Inter text and figures
+   LAYOUT laptop first: sticky 3D stage, caption left; question + slide deck; explorer; radar; decision; findings */
+:root{color-scheme:dark;--bg:#0e0d12;--bg2:#141219;--panel:#1a1821;--line:#2c2936;--ink:#f6f1ea;--mute:#b4adb9;--cream:#efe0cf;--lav:#D1CDE8;--blue:#1800AD;--blue2:#3B2BFF;--red:#DF0036;--silver:linear-gradient(115deg,#ffffff 0%,#c9c9d1 28%,#f7f7f9 46%,#8f8f99 62%,#e9e9ee 80%,#b5b5be 100%)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,3.6vw,48px);font-weight:500}
+h3{font-size:19px;font-weight:600}
+p{margin:0 0 14px}
+a{color:var(--cream)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(56px,7vw,112px) max(5vw,16px)}
+.lead{color:var(--mute);max-width:64ch;font-size:17px;margin-top:16px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.silver{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rule{height:1px;background:var(--silver);opacity:.55;margin:0 0 26px;width:120px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--cream);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:16px max(5vw,16px);background:linear-gradient(#0e0d12f0,#0e0d1200)}
+.nav b{font:600 16px "Inter Tight";margin-right:auto}
+.nav b i{font-style:normal;color:var(--red)}
+.nav a{color:var(--mute);text-decoration:none;font-size:14px;padding:10px 2px}
+.nav a:hover{color:var(--ink)}
+@media(max-width:700px){.nav a{display:none}}
+</style>
+<nav class="nav" aria-label="Sections">
+  <b><span class="silver">Project 01</span> <i>/</i> AHSS</b>
+  <a href="#question">Question</a><a href="#explore">Thickness</a><a href="#profile">Profile</a><a href="#decide">Decision</a><a href="#findings">Findings</a>
+</nav>
+
+<style>
+.hero{position:relative;height:290vh}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#f3ebe0}
+.paper,.studio{position:absolute;inset:0}
+.paper{z-index:0}
+.studio{z-index:1}
+.paper{background:radial-gradient(75% 65% at 62% 58%,#fbf8f3 0%,#f1e7da 62%,#e4d5c2 100%)}
+.paper::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#3f4a6e2e 1px,transparent 1px),linear-gradient(90deg,#3f4a6e2e 1px,transparent 1px),linear-gradient(#3f4a6e14 1px,transparent 1px),linear-gradient(90deg,#3f4a6e14 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:-1px -1px;-webkit-mask-image:radial-gradient(85% 80% at 60% 55%,#000 55%,#0000 100%);mask-image:radial-gradient(85% 80% at 60% 55%,#000 55%,#0000 100%)}
+.paper canvas{z-index:1}
+.studio{background:radial-gradient(70% 55% at 64% 78%,#3b332c 0%,#1d1a1e 45%,#0e0d12 80%);-webkit-mask-image:linear-gradient(100deg,#000 -60%,#0000 -20%);mask-image:linear-gradient(100deg,#000 -60%,#0000 -20%)}
+.sweep{position:absolute;top:-10%;bottom:-10%;width:46%;margin-left:-23%;z-index:2;background:linear-gradient(90deg,#fff8ee00,#fff8ee38 50%,#fff8ee00);transform:skewX(-10deg);pointer-events:none;opacity:0;transition:opacity .4s}
+.cap h1,.cap .sub,.step h3,.step p,.tag,.prog,.callout,.callout b,.callout em,.nav,.nav a,.nav b{transition:color .9s ease,background-color .9s ease,border-color .9s ease}
+.stage.drawn .cap h1,.stage.drawn .step h3{color:#16141a}
+.stage.drawn .cap .sub{color:#5b4f46}
+.stage.drawn .step p{color:#4a4347}
+.stage.drawn .tag,.stage.drawn .prog{color:#6b5f56}
+.stage.drawn .prog span{background:#16141a26}
+.stage.drawn .prog span.on{background:#16141a}
+.stage.drawn .callout{background:#fbf8f3eb;color:#4a4347;border-color:#16141a26 #16141a26 #16141a26 #16141a26;border-top-color:#c0122f}
+.stage.drawn .callout b{color:#16141a}
+.stage.drawn .callout em{color:#b0102e}
+body.onpaper .nav{background:linear-gradient(#f3ebe0f2,#f3ebe000)}
+body.onpaper .nav a{color:#4a4347}
+body.onpaper .nav b{color:#16141a}
+body.onpaper .nav b .silver{background:none;color:#16141a}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:max(5vw,16px);top:clamp(96px,15vh,150px);width:min(460px,90vw);z-index:3}
+.cap h1{font-size:clamp(44px,5.4vw,76px);font-weight:600}
+.cap .sub{color:var(--cream);font-size:clamp(16px,1.4vw,19px);margin:16px 0 28px;max-width:30ch}
+.steps{position:relative;min-height:190px}
+.step{position:absolute;inset:0 auto auto 0;opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s}
+.step.on{opacity:1;transform:none}
+.step h3{margin-bottom:8px}
+.step p{color:var(--mute);max-width:38ch}
+.tag{display:inline-block;font-size:13px;color:var(--cream);border-left:2px solid var(--red);padding:0 0 0 10px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:4px}
+.kpis div{font-size:13px;color:var(--mute);line-height:1.35}
+.kpis strong{display:block;font:500 clamp(26px,2.4vw,34px)/1.15 "Inter Tight";margin-bottom:4px}
+.kpis .r strong{color:var(--red);-webkit-text-fill-color:var(--red)}
+#over{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.callout{position:absolute;z-index:3;width:228px;padding:12px 14px;background:#0e0d12d9;border:1px solid #ffffff2a;border-top:2px solid var(--red);border-radius:4px;font-size:13px;color:var(--mute);pointer-events:none;transition:opacity .3s;backdrop-filter:blur(6px)}
+.callout b{display:block;color:var(--ink);font:600 15px "Inter Tight";margin-bottom:4px}
+.callout em{font-style:normal;color:var(--cream)}
+.prog{position:absolute;left:max(5vw,16px);bottom:30px;z-index:3;display:flex;gap:8px;align-items:center;color:var(--mute);font-size:13px}
+.prog span{width:36px;height:2px;background:#ffffff26}
+.prog span.on{background:var(--cream)}
+.load{position:absolute;right:max(5vw,16px);bottom:30px;color:var(--mute);font-size:13px;z-index:3}
+@media(max-width:900px){.cap{top:84px}.steps{min-height:170px}.callout{width:190px}}
+</style>
+<section class="hero" id="top" aria-label="From drawing to car">
+  <div class="stage" id="stage">
+    <div class="paper" id="paper"><canvas id="pen" aria-hidden="true"></canvas></div>
+    <div class="studio" id="studio"><canvas id="car" aria-label="3D model of a black GT coupé, first as a pencil drawing, then rendered, with its B-pillar highlighted"></canvas></div>
+    <div class="sweep" id="sweep"></div>
+    <svg id="over" aria-hidden="true"></svg>
+    <div class="callout" id="call"><b>B-pillar</b><em>DP600 1.5 mm → DP980 1.2 mm?</em><br>Roof-load path in a rollover, intrusion barrier in a side impact.</div>
+    <div class="cap">
+      <h1>AHSS Material Selection</h1>
+      <p class="sub">DP600 vs. DP980 for automotive B-pillar lightweighting</p>
+      <div class="steps">
+        <div class="step on" data-s="0">
+          <span class="tag">The part</span>
+          <h3>It starts as a drawing</h3>
+          <p>The B-pillar ties roof to floor between the doors. In a side impact it is the last steel between the barrier and the occupant. Scroll to build the car around it.</p>
+        </div>
+        <div class="step" data-s="1">
+          <span class="tag">The trade</span>
+          <h3>Stronger steel, thinner sheet</h3>
+          <p>DP980 is 66% stronger in minimum tensile strength than DP600. Thinning the pillar from 1.5 to 1.2 mm saves 20% of its mass. The question is what it gives up.</p>
+        </div>
+        <div class="step" data-s="2">
+          <span class="tag">In three numbers</span>
+          <div class="kpis">
+            <div><strong class="num silver">+63.6%</strong>tensile strength, spec midpoint</div>
+            <div><strong class="num silver">≈25%</strong>lighter where strength governs</div>
+            <div class="r"><strong class="num">−48.8%</strong>bending stiffness at 1.2 mm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="prog" aria-hidden="true"><span class="on"></span><span></span><span></span>&nbsp;scroll</div>
+    <div class="load" id="load">Loading 3D…</div>
+  </div>
+</section>
+
+<style>
+.qs{background:radial-gradient(45% 60% at 78% 22%,#2e2722 0%,#2e272200 70%),linear-gradient(180deg,#0e0d12 0%,#18151c 55%,#110f15 100%);position:relative;overflow:hidden}
+.qhead{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center}
+.qhead h2{font-size:clamp(38px,4.6vw,64px);font-weight:400;color:var(--cream);max-width:17ch}
+.qhead h2 b{font-weight:600;color:var(--ink)}
+.qbox{position:relative;display:grid;place-items:center;min-height:clamp(220px,24vw,320px)}
+.qbox::before{content:"";position:absolute;width:clamp(200px,22vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#efe0cf2e 0%,#efe0cf00 68%)}
+.qmark{position:relative;font:600 clamp(150px,16vw,240px)/1 "Inter Tight";padding:0 .08em;background-size:220% 100%;animation:sheen 6s ease-in-out infinite;filter:drop-shadow(0 18px 36px #000000a0)}
+@keyframes sheen{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;margin-top:clamp(36px,5vw,64px);scrollbar-width:none;outline:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;background:var(--cream);color:#17151c;border-radius:14px;padding:clamp(26px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,60px);align-items:center;min-height:380px}
+.slide .k{font-size:14px;color:#7a6f66;margin-bottom:14px}
+.slide h3{font-size:clamp(28px,3vw,40px);font-weight:500;line-height:1.08;margin-bottom:16px;color:#121016}
+.slide p{color:#3f3a40;font-size:17px;max-width:46ch}
+.vis{background:#121016;color:var(--ink);border-radius:10px;padding:26px;min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.flow{display:grid;gap:10px}
+.flow div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;color:var(--mute)}
+.flow i{width:28px;height:28px;border-radius:50%;border:1px solid #ffffff40;display:grid;place-items:center;font-style:normal;font-size:13px;color:var(--cream)}
+.flow b{color:var(--ink);font-weight:600;display:block}
+.fig4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+.fig4 div{background:#1c1a22;padding:16px;font-size:13px;color:var(--mute)}
+.fig4 strong{display:block;font:500 34px/1.1 "Inter Tight";margin-bottom:4px}
+.ans{font:500 clamp(30px,3.4vw,46px)/1.1 "Inter Tight";letter-spacing:-.02em}
+.ans span{color:var(--red)}
+.dnav{display:flex;align-items:center;gap:14px;margin-top:20px}
+.dnav button{width:48px;height:48px;border-radius:50%;border:1px solid #ffffff38;background:transparent;cursor:pointer;font-size:18px}
+.dnav button:hover{border-color:var(--cream)}
+.dots{display:flex;gap:8px;margin-left:8px}
+.dots i{width:28px;height:3px;background:#ffffff26;border-radius:2px}
+.dots i.on{background:var(--cream)}
+.dnav small{color:var(--mute);margin-left:auto;font-size:13px}
+@media(max-width:860px){.qhead{grid-template-columns:minmax(0,1fr)}.qbox{display:none}.slide{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band qs" id="question">
+  <div class="wrap">
+    <div class="qhead">
+      <h2>Can a stronger steel make the B-pillar <b>lighter</b> without making the car <b>less safe</b></h2>
+      <div class="qbox" aria-hidden="true"><div class="qmark silver">?</div></div>
+    </div>
+    <div class="deck" id="deck" tabindex="0" aria-label="Presentation, use arrow keys to move">
+      <article class="slide">
+        <div><p class="k">Why ask</p><h3>Batteries add mass. The body has to give some back.</h3><p>Electrified vehicles carry hundreds of kilograms of battery. Every kilogram saved in the body structure helps range and efficiency, but never at the expense of the survival space.</p></div>
+        <div class="vis"><div class="flow">
+          <div><i>1</i><span><b>Lightweighting pressure</b>mass reduction to offset the battery</span></div>
+          <div><i>2</i><span><b>Safety constraint</b>no loss of intrusion resistance or crash energy absorption</span></div>
+          <div><i>3</i><span><b>Manufacturing reality</b>the part must still stamp, join and hold its shape</span></div>
+        </div></div>
+      </article>
+      <article class="slide">
+        <div><p class="k">How it was tested</p><h3>Three analyses, one decision</h3><p>Manufacturer specifications set the data. Analytical models translate thickness and strength into mass, stiffness and load capacity. A weighted matrix, stress-tested for its own weights, turns the results into a ranking.</p></div>
+        <div class="vis"><div class="flow">
+          <div><i>A</i><span><b>Specifications</b>ArcelorMittal DP600 and DP980 strength ranges and A80 elongation</span></div>
+          <div><i>B</i><span><b>Analytical models</b>plate stiffness ∝ t³, plastic moment ∝ σy·t², crush force ∝ σ0·t^5/3</span></div>
+          <div><i>C</i><span><b>Weighted selection</b>crash 40%, formability 25%, lightweighting 20%, cost 15%, with weight sensitivity</span></div>
+        </div></div>
+      </article>
+      <article class="slide">
+        <div><p class="k">What was found</p><h3>Strength rises fast. Stiffness falls faster.</h3><p>DP980 carries more load at 1.2 mm than DP600 at 1.5 mm, but bending stiffness scales with the cube of thickness and does not depend on the grade at all. Elongation halves.</p></div>
+        <div class="vis"><div class="fig4">
+          <div><strong class="num silver">+14%</strong>plastic bending capacity at 1.2 mm</div>
+          <div><strong class="num silver">−20%</strong>mass at 1.2 mm</div>
+          <div><strong class="num" style="color:var(--red)">−48.8%</strong>bending stiffness</div>
+          <div><strong class="num" style="color:var(--red)">20 → 10%</strong>minimum A80 elongation</div>
+        </div></div>
+      </article>
+      <article class="slide">
+        <div><p class="k">The answer</p><h3>Yes, but only where strength is the limit.</h3><p>DP980 can save about a quarter of the mass in strength-limited regions of the pillar. Where stiffness or buckling governs, geometry has to do the work. DP600 stays the reference until forming, joining and crash tests confirm the change.</p></div>
+        <div class="vis"><p class="ans">DP980 <span>3.35</span> vs. DP600 3.05</p><p style="color:var(--mute);margin:0">Indicative weighted score. The ranking flips if formability is weighted above about 35%.</p></div>
+      </article>
+    </div>
+    <div class="dnav">
+      <button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button>
+      <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+      <small id="dcount">1 / 4</small>
+    </div>
+  </div>
+</section>
+
+<style>
+.ex{background:linear-gradient(165deg,#18151d 0%,#0f0e13 55%,#15121a 100%);border-top:1px solid var(--line)}
+.exg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:clamp(24px,4vw,56px);margin-top:36px;align-items:start}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.ctl h3{margin-bottom:6px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--cream) var(--v,50%),var(--line) var(--v,50%));border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-progress{height:4px;background:var(--cream)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--silver);border:3px solid #0e0d12;box-shadow:0 0 0 1px #ffffff80;margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#ddd;border:3px solid #0e0d12}
+input[type=number]{width:88px;height:40px;background:#0e0d12;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:16px;text-align:right}
+.big{font:500 clamp(46px,4.6vw,64px)/1 "Inter Tight";letter-spacing:-.02em}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.tbl th{color:var(--mute);font-weight:500;text-align:right;padding:6px 4px}
+.tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--mute)}
+.tbl td{padding:4px;text-align:right;border-top:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:#0e0d12;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--cream)}
+.btn.on{border-color:var(--cream);background:#2a2520}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-bottom:18px}
+.res div{background:var(--panel);padding:14px 16px}
+.res small{display:block;color:var(--mute);font-size:13px;line-height:1.3;min-height:2.6em}
+.res b{font:500 28px/1.2 "Inter Tight";font-variant-numeric:tabular-nums}
+.res .bad b{color:var(--red)}
+.res .good b{color:var(--cream)}
+.fig{position:relative;height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-top:10px}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:1000px){.exg{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:300px}}
+</style>
+<section class="band ex" id="explore">
+  <div class="wrap">
+    <div class="rule"></div>
+    <h2>Strength buys thickness only where strength is the limit</h2>
+    <p class="lead">Move the DP980 gauge and edit the steel data. Mass falls in proportion to thickness and bending stiffness with its cube, while load capacity depends on the grade. Reference: a 1.5 mm DP600 sheet.</p>
+    <div class="exg">
+      <div class="ctl">
+        <h3>DP980 thickness</h3>
+        <div class="big num" id="tOut">1.20 mm</div>
+        <input type="range" id="t" min="0.9" max="1.6" step="0.01" value="1.2" aria-label="DP980 sheet thickness in millimetres">
+        <table class="tbl" aria-label="Editable steel data">
+          <thead><tr><th>Specified minima</th><th>DP600</th><th>DP980</th></tr></thead>
+          <tbody>
+            <tr><td>Yield strength σy, MPa</td><td><input type="number" id="ys0" value="330" min="100" max="2000"></td><td><input type="number" id="ys1" value="590" min="100" max="2000"></td></tr>
+            <tr><td>Tensile strength σu, MPa</td><td><input type="number" id="uts0" value="590" min="100" max="2500"></td><td><input type="number" id="uts1" value="980" min="100" max="2500"></td></tr>
+            <tr><td>Elongation A80, %</td><td><input type="number" id="a0" value="20" min="1" max="60"></td><td><input type="number" id="a1" value="10" min="1" max="60"></td></tr>
+            <tr><td>Sheet area, m²</td><td colspan="2"><input type="number" id="area" value="0.25" min="0.01" max="5" step="0.01"></td></tr>
+          </tbody>
+        </table>
+        <div class="btns">
+          <button class="btn on" data-pre="min">ArcelorMittal minima</button>
+          <button class="btn" data-pre="mid">Range midpoints</button>
+          <button class="btn" data-pre="phs">Compare PHS 1500</button>
+        </div>
+        <p class="note">PHS: typical press-hardened 22MnB5 (about 1100 MPa yield, 1500 MPa tensile, 6% elongation), for comparison only.</p>
+      </div>
+      <div>
+        <div class="res">
+          <div class="good"><small id="rMl">Mass</small><b class="num" id="rM"></b></div>
+          <div id="cMp"><small>Plastic bending capacity</small><b class="num" id="rMp"></b></div>
+          <div id="cPm"><small>Mean crush force</small><b class="num" id="rPm"></b></div>
+          <div class="bad"><small>Bending stiffness</small><b class="num" id="rD"></b></div>
+        </div>
+        <div class="fig"><svg id="sv1" role="img" aria-label="Relative mass, stiffness and load capacity against DP980 thickness"></svg></div>
+        <div class="key"><span><i style="background:var(--cream)"></i>Mass</span><span><i style="background:var(--red)"></i>Bending stiffness ∝ t³</span><span><i style="background:var(--blue2)"></i>Plastic bending ∝ σy·t²</span><span><i style="background:#fff;height:0;border-top:2px dashed #fff"></i>Crush force ∝ σ0·t^5/3</span></div>
+        <p class="note" id="eqNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pf{border-top:1px solid var(--line);background:radial-gradient(50% 60% at 26% 58%,#262024 0%,#26202400 70%),linear-gradient(180deg,#0e0d12,#131117)}
+.pfg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:28px;align-items:center}
+.radar{position:relative;height:min(540px,70vw);min-height:360px;overflow:hidden}
+.radar svg{position:absolute;inset:0;width:100%;height:100%}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 4.6em;gap:12px;align-items:center;font-size:14px}
+.bar span:first-child{color:var(--mute)}
+.track{position:relative;height:10px;background:#ffffff10;border-radius:5px}
+.track::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--cream)}
+.track i{position:absolute;top:0;bottom:0;border-radius:5px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.pfc{display:flex;align-items:center;gap:16px;margin:22px 0 8px}
+.pfc label{color:var(--mute);font-size:14px;white-space:nowrap}
+.pfc output{font:500 22px "Inter Tight";white-space:nowrap}
+.pfc input{flex:1 1 120px;width:auto;overflow:hidden}
+@media(max-width:900px){.pfg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band pf" id="profile">
+  <div class="wrap">
+    <div class="rule"></div>
+    <h2>Outside the ring is better. DP980 wins on load, loses on stiffness and ductility</h2>
+    <p class="lead">Each axis compares the DP980 sheet with the 1.5 mm DP600 reference, which forms the silver 100% ring. The thickness and data are shared with the section above.</p>
+    <div class="pfg">
+      <div class="radar"><svg id="rad" role="img" aria-label="Radar chart comparing DP980 with the DP600 reference on six properties"></svg></div>
+      <div>
+        <div class="pfc"><label for="t2">DP980 thickness</label><input type="range" id="t2" min="0.9" max="1.6" step="0.01" value="1.2"><output id="t2o" class="num">1.20 mm</output></div>
+        <div class="bars" id="bars"></div>
+        <p class="note">Bars run from 0% to 200% of the reference; the cream tick marks 100%. Lightness is the inverse of mass. Ductility compares minimum A80 elongation and does not change with thickness.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.dc{background:linear-gradient(195deg,#1a161e 0%,#0f0e13 60%,#141118 100%);border-top:1px solid var(--line)}
+.dcg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:32px;align-items:start}
+.crit{display:grid;gap:6px}
+.cr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto auto;gap:6px 14px;align-items:center}
+.cr .h{font-size:13px;color:var(--mute)}
+.cr .w{display:flex;align-items:center;gap:8px}
+.cr .w output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.stp button{width:36px;height:40px;border:0;background:#0e0d12;cursor:pointer}
+.stp button:hover{background:#2a2520}
+.stp span{width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin-bottom:16px}
+.score>div{background:var(--panel);padding:16px}
+.score small{color:var(--mute);font-size:13px}
+.score b{display:block;font:500 46px/1.1 "Inter Tight"}
+.sbar{height:6px;background:var(--line);margin-top:10px}
+.sbar i{display:block;height:100%}
+.verdict{font:500 20px/1.3 "Inter Tight";margin-bottom:10px}
+@media(max-width:900px){.dcg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.cr{grid-template-columns:minmax(0,1fr) auto auto;gap:6px 8px;font-size:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}.cr .w{grid-column:1/-1;grid-row:2}.cr .h.wh{display:none}.stp button{width:30px}}
+</style>
+<section class="band dc" id="decide">
+  <div class="wrap">
+    <div class="rule"></div>
+    <h2>The ranking holds until formability counts for more than about a third</h2>
+    <p class="lead">Indicative scenario scores from the report, on a 1 to 5 scale. Change the weights or the scores and watch where the decision flips. Weights are rescaled to 100%.</p>
+    <div class="dcg">
+      <div class="ctl">
+        <div class="crit" id="crit"><div class="cr"><span class="h">Criterion</span><span class="h wh">Weight</span><span class="h">DP600</span><span class="h">DP980</span></div></div>
+        <div class="btns">
+          <button class="btn on" data-w="40,25,20,15">Study weights</button>
+          <button class="btn" data-w="30,45,15,10">Formability first</button>
+          <button class="btn" data-w="25,20,40,15">Lightweighting first</button>
+          <button class="btn" data-w="25,25,25,25">Equal</button>
+        </div>
+      </div>
+      <div>
+        <div class="score">
+          <div><small>DP600 weighted score</small><b class="num" id="s0"></b><div class="sbar"><i id="b0" style="background:var(--cream)"></i></div></div>
+          <div><small>DP980 weighted score</small><b class="num" id="s1"></b><div class="sbar"><i id="b1" style="background:var(--red)"></i></div></div>
+        </div>
+        <p class="verdict" id="verdict"></p>
+        <div class="fig" style="height:300px"><svg id="sv2" role="img" aria-label="Score difference against the weight of each criterion"></svg></div>
+        <div class="key" id="key2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.fd{border-top:1px solid var(--line);background:radial-gradient(55% 70% at 100% 0%,#272022 0%,#27202200 60%),linear-gradient(180deg,#0e0d12,#121015)}
+.fdg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);margin-top:36px}
+.fdg h3{margin-bottom:10px}
+.fdg p{color:var(--mute)}
+.fdg em{font-style:normal;color:var(--cream)}
+.rm{margin-top:64px}
+.rmg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:20px}
+.rmg div{background:var(--panel);padding:18px}
+.rmg h4{margin:0 0 8px;font:600 15px "Inter Tight";color:var(--cream)}
+.rmg ul{margin:0;padding-left:18px;color:var(--mute);font-size:14px}
+.rmg li span{color:var(--red);font-size:12px;margin-left:6px}
+@media(max-width:900px){.fdg{grid-template-columns:minmax(0,1fr)}.rmg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.rmg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band fd" id="findings">
+  <div class="wrap">
+    <div class="rule"></div>
+    <h2>What the study recommends</h2>
+    <div class="fdg">
+      <div><h3>Keep DP600 as the reference</h3><p>DP980 is a candidate for <em>strength-limited B-pillar regions</em>, not a uniform replacement. Where stiffness or buckling governs, the thinner gauge has to be compensated by geometry: deeper sections, beads or closed profiles.</p></div>
+      <div><h3>Formability is the deciding gap</h3><p>Minimum A80 elongation halves from 20% to 10%. Hole-expansion, forming-limit and springback data would move the decision more than any other evidence, followed by cost data, which is still missing.</p></div>
+      <div><h3>Benchmark against hot stamping</h3><p>Upper B-pillars are commonly press-hardened 22MnB5 at about 1500 MPa, often with tailored tempering or tailor-welded blanks. A full assessment compares cold-stamped DP980 with that practice, not only with DP600.</p></div>
+    </div>
+    <div class="rm">
+      <h3>Validation roadmap</h3>
+      <div class="rmg">
+        <div><h4>Material</h4><ul><li>Quasi-static tensile tests<span>high</span></li><li>High-strain-rate tests<span>high</span></li><li>Fracture characterization<span>high</span></li></ul></div>
+        <div><h4>Forming and joining</h4><ul><li>Hole expansion (HER)<span>high</span></li><li>Forming limit curve<span>high</span></li><li>Springback, weld integrity<span>high</span></li></ul></div>
+        <div><h4>Structure</h4><ul><li>FE side-impact simulation<span>high</span></li><li>Stiffness and buckling<span>high</span></li><li>Physical component test<span>high</span></li></ul></div>
+        <div><h4>Cost</h4><ul><li>Material and tooling cost</li><li>Joining, scrap, quality</li><li>Cost per accepted part<span>high</span></li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.ft{background:linear-gradient(180deg,#0e0d12,#050407);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.ftg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px}
+.ft b{display:block;font:600 22px "Inter Tight";margin-bottom:6px}
+.ft ol{margin:0;padding-left:20px}
+.ft li{margin-bottom:4px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #ffffff2e;border-radius:6px;text-decoration:none;color:var(--ink);font-size:14px}
+.links a:hover{border-color:var(--cream)}
+@media(max-width:760px){.ftg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="band ft">
+  <div class="wrap ftg">
+    <div>
+      <b class="silver">Zeynep Reyyan Karaca</b>
+      Department of Materials Science and Technology<br>Turkish-German University, Istanbul<br><br>
+      Project 01 · December 2026. Analytical, literature-based study: results are preliminary estimates, not validated component performance. The car is a generic model drawn for this page.
+      <p class="links"><a href="https://www.linkedin.com/in/zeynep-reyyan-karaca-a0b243285">LinkedIn</a><a href="https://github.com/zeynepreyyankaraca/ahss-b-pillar-study">GitHub repository</a><a href="docs/AHSS_B-Pillar_Report.pdf">Report (PDF)</a><a href="docs/AHSS_B-Pillar_Report.docx">Report (Word)</a><a href="docs/AHSS_Material_Selection_Analysis.xlsx">Workbook (Excel)</a></p>
+    </div>
+    <div>
+      <ol>
+        <li><a href="https://automotive.arcelormittal.com/products/flat/first_gen_AHSS/DP">ArcelorMittal, Dual Phase steels</a>: specification data</li>
+        <li><a href="https://ahssinsights.org/">WorldAutoSteel, AHSS Application Guidelines</a>: PHS, tailored products, cold stamping</li>
+        <li>Ashby, Materials Selection in Mechanical Design, 4th ed., 2011</li>
+        <li>Wierzbicki and Abramowicz, J. Appl. Mech. 50 (1983) 727–734</li>
+        <li>Timoshenko and Woinowsky-Krieger, Theory of Plates and Shells, 1959</li>
+      </ol>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ================= shared state ================= */
+const S={t:1.2,t0:1.5,ys0:330,ys1:590,u0:590,u1:980,a0:20,a1:10,area:0.25};
+const $=id=>document.getElementById(id);
+const pct=x=>(x>=0?'+':'−')+Math.abs(x*100).toFixed(1)+'%';
+const calc=()=>{const r=S.t/S.t0,s00=(S.ys0+S.u0)/2,s01=(S.ys1+S.u1)/2;return{r,D:r**3,Mp:S.ys1/S.ys0*r**2,Pm:s01/s00*r**(5/3),B:r**2,duc:S.a1/S.a0,tMp:S.t0*Math.sqrt(S.ys0/S.ys1),tPm:S.t0*(s00/s01)**0.6,kg:7850*S.area*(S.t0-S.t)/1000}};
+
+/* ================= 3D hero ================= */
+const cv=$('car');
+try{
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,0.1,100);
+  scene.environment=(()=>{const pm=new THREE.PMREMGenerator(renderer),sc=new THREE.Scene(),g=new THREE.BoxGeometry(1,1,1);
+    const box=(c,s,p,k)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.scale.set(...s);m.position.set(...p);sc.add(m)};
+    box(0xffffff,[12,.2,3],[0,9,0],3.4);box(0xffffff,[12,.2,.6],[0,8.6,2.6],5);box(0xefe0cf,[.3,3,18],[-9,3,0],2.2);box(0xffffff,[.3,.5,18],[9,3.5,0],5);
+    box(0xefe0cf,[18,2.5,.3],[0,1.4,10],1.3);box(0x9b93ff,[18,1.2,.3],[0,2.2,-10],0.25);box(0x3a322c,[30,.2,30],[0,-1,0],0.6);
+    const t=pm.fromScene(sc,0.02).texture;pm.dispose();return t})();
+  const car=new THREE.Group();scene.add(car);
+
+  /* ---- profiles of a generic front-engine GT coupé (x: front −, rear +) ---- */
+  const cr=pts=>x=>{let i=0;while(i<pts.length-2&&x>pts[i+1][0])i++;const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    const t=Math.min(1,Math.max(0,(x-p1[0])/(p2[0]-p1[0]))),dx=p2[0]-p1[0],m1=(p2[1]-p0[1])/(p2[0]-p0[0])*dx,m2=(p3[1]-p1[1])/(p3[0]-p1[0])*dx,t2=t*t,t3=t2*t;
+    return(2*t3-3*t2+1)*p1[1]+(t3-2*t2+t)*m1+(-2*t3+3*t2)*p2[1]+(t3-t2)*m2};
+  const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const XF=-2.28,XR=2.28,AX=[-1.36,1.30],WR=0.356,AR=0.405;
+  const YT=cr([[XF,0.55],[-2.2,0.64],[-2.0,0.73],[-1.6,0.81],[-1.1,0.87],[-0.62,0.915],[0.2,0.945],[1.0,0.965],[1.4,0.975],[1.8,0.955],[2.1,0.89],[XR,0.78]]);
+  const YB0=cr([[XF,0.36],[-2.16,0.24],[-1.9,0.2],[0,0.19],[1.9,0.21],[2.16,0.27],[XR,0.42]]);
+  const WW=cr([[XF,0.5],[-2.16,0.78],[-1.9,0.9],[-1.36,0.955],[-0.7,0.925],[0.2,0.915],[0.9,0.95],[1.3,0.995],[1.85,0.93],[2.17,0.8],[XR,0.6]]);
+  const YB=x=>{let y=YB0(x);for(const a of AX){const d=Math.abs(x-a);if(d<AR)y=Math.max(y,WR-0.01+Math.sqrt(AR*AR-d*d))}return Math.min(y,YT(x)-0.05)};
+  const sg=(v,e)=>Math.sign(v)*Math.abs(v)**e;
+  /* body section with two hood power domes and a soft centre bulge */
+  const secB=(x,u)=>{const yt=YT(x),yb=YB(x),w=WW(x),h=(yt-yb)/2,yc=(yt+yb)/2,th=u*Math.PI*2-Math.PI/2,c=Math.cos(th),s=Math.sin(th);
+    let y=yc+h*sg(s,0.72);const z=w*sg(c,0.36)*(1-0.13*Math.max(0,s)**2);
+    const hood=sm(-2.12,-1.85,x)*(1-sm(-0.95,-0.64,x)),top=Math.max(0,s)**6;
+    y+=hood*top*(0.026*Math.exp(-(((Math.abs(z)-0.33)/0.085)**2))+0.012*Math.exp(-((z/0.16)**2)));
+    return[y,z]};
+  const GX0=-0.7,GX1=1.86;
+  const YR=cr([[GX0,0.91],[-0.4,1.04],[-0.05,1.18],[0.3,1.245],[0.62,1.258],[0.95,1.22],[1.3,1.11],[1.6,1.0],[GX1,0.955]]);
+  const secG=(x,u)=>{const yb=YT(x)-0.02,yr=Math.max(YR(x),yb+0.004),h=(yr-yb)/2,yc=(yr+yb)/2,w=WW(x),th=u*Math.PI*2-Math.PI/2,c=Math.cos(th),s=Math.sin(th);
+    const k=(s+1)/2,hw=w*0.85+(w*0.56-w*0.85)*k**1.3;return[yc+h*sg(s,0.68),hw*sg(c,0.33)]};
+  const loft=(x0,x1,nx,nu,sec,caps,scale=1,lift=0)=>{const P=[],I=[],X=[];for(let i=0;i<=nx;i++)X.push(x0+(x1-x0)*(1-Math.cos(Math.PI*i/nx))/2);
+    for(const x of X)for(let j=0;j<=nu;j++){const[y,z]=sec(x,j/nu);P.push(x,y+lift,z*scale)}
+    for(let i=0;i<nx;i++)for(let j=0;j<nu;j++){const a=i*(nu+1)+j,b=a+nu+1;I.push(a,b,a+1,b,b+1,a+1)}
+    if(caps){for(const [i,f] of[[0,1],[nx,-1]]){let cy=0;for(let j=0;j<nu;j++)cy+=P[(i*(nu+1)+j)*3+1];const c=P.length/3;P.push(X[i],cy/nu,0);
+      for(let j=0;j<nu;j++){const a=i*(nu+1)+j;f>0?I.push(c,a,a+1):I.push(c,a+1,a)}}}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
+  const fadeM=[];const fm=m=>{m.transparent=true;m.opacity=0;fadeM.push(m);return m};
+  const canvasTex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+  const paint=fm(new THREE.MeshPhysicalMaterial({color:0x030304,metalness:0.1,roughness:0.34,clearcoat:1,clearcoatRoughness:0.015,envMapIntensity:1.5}));
+  const glass=fm(new THREE.MeshPhysicalMaterial({color:0x020205,metalness:0.6,roughness:0.02,clearcoat:1,clearcoatRoughness:0,envMapIntensity:2.2}));
+  const chrome=fm(new THREE.MeshPhysicalMaterial({color:0xf4f4f8,metalness:1,roughness:0.07,envMapIntensity:1.8}));
+  const satin=fm(new THREE.MeshPhysicalMaterial({color:0xb9bac2,metalness:1,roughness:0.22,envMapIntensity:1.6}));
+  const black=fm(new THREE.MeshStandardMaterial({color:0x060607,roughness:0.55,metalness:0.2}));
+  const gloss=fm(new THREE.MeshPhysicalMaterial({color:0x08080a,metalness:0.2,roughness:0.15,clearcoat:1,envMapIntensity:1.2}));
+  const pill=fm(new THREE.MeshPhysicalMaterial({color:0x9c0026,metalness:0.55,roughness:0.28,clearcoat:1,clearcoatRoughness:0.03,emissive:0x3a000c,emissiveIntensity:0.5}));
+  const glowR=fm(new THREE.MeshBasicMaterial({color:0xff2a5c}));
+  const ledW=fm(new THREE.MeshBasicMaterial({color:0xffffff})),ledR=fm(new THREE.MeshBasicMaterial({color:0xff1030}));
+  const lensR=fm(new THREE.MeshPhysicalMaterial({color:0x3a0008,metalness:0.3,roughness:0.05,clearcoat:1,envMapIntensity:1.5}));
+  const hexT=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.strokeStyle='#3a3a40';x.lineWidth=3;const r=16;for(let j=-1;j<10;j++)for(let i=-1;i<10;i++){const cx=i*r*1.75+(j%2)*r*0.87,cy=j*r*1.5;x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k+Math.PI/6;x.lineTo(cx+r*0.8*Math.cos(a),cy+r*0.8*Math.sin(a))}x.closePath();x.stroke()}});hexT.repeat.set(5,1);
+  car.add(new THREE.Mesh(loft(XF,XR,170,80,secB,true),paint),new THREE.Mesh(loft(GX0,GX1,100,72,secG,false),paint));
+
+  const V=p=>new THREE.Vector3(...p);
+  const tube=(pts,r,m,closed=false)=>{const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V),closed),Math.max(24,pts.length*6),r,8,closed),m);car.add(t);return t};
+  const onG=(x,u,o=1.012)=>{const[y,z]=secG(x,u);return[x,y,z*o]};
+  const onB=(x,u,o=1.006)=>{const[y,z]=secB(x,u);return[x,y,z*o]};
+  /* point on the body side at a given height: binary search over the section parameter */
+  const side=(x,y,zs,o=1.004)=>{let a=0.001,b=0.499;for(let k=0;k<22;k++){const m=(a+b)/2;secB(x,m)[0]<y?a=m:b=m}const[yy,z]=secB(x,(a+b)/2);return[x,yy,(zs>0?1:-1)*Math.abs(z)*o]};
+  const patch=(x0,x1,u0,u1,sec,m,lift=0.003,sc=1.008)=>car.add(new THREE.Mesh(loft(x0,x1,14,18,(x,u)=>sec(x,u0+(u1-u0)*u),false,sc,lift),m));
+
+  /* glazing: windscreen, side windows, rear screen; the roof stays in paint */
+  patch(-0.68,-0.06,0.28,0.72,secG,glass,0.004,1.004);
+  patch(1.12,1.82,0.33,0.67,secG,glass,0.004,1.004);
+  for(const [a,b] of[[0.03,0.37],[0.63,0.97]]){patch(-0.46,0.505,a,b,secG,glass,0.002,1.01);patch(0.635,1.32,a,b,secG,glass,0.002,1.01)}
+
+  for(const sd of[0,1]){const zs=sd?-1:1,U=u=>sd?1-u:u;
+    /* chrome window line and roof rail */
+    const xs=[];for(let x=-0.3;x<=1.66;x+=0.06)xs.push(x);
+    tube(xs.map(x=>onG(x,U(0.03),1.016)),0.010,chrome);
+    tube(xs.filter(x=>x>-0.42&&x<1.38).map(x=>onG(x,U(0.375),1.014)),0.007,chrome);
+    /* B-pillar: satin red panel, glowing contour, dashed path down to the sill */
+    const pg=loft(0.525,0.615,8,18,(x,u)=>secG(x,U(0.035+u*0.34)),false,1.02,0.001);if(sd){const idx=pg.index.array;for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t}pg.computeVertexNormals()}
+    car.add(new THREE.Mesh(pg,pill));
+    const top=[],bot=[];for(let u=0.035;u<=0.376;u+=0.03){top.push(onG(0.525,U(u),1.024));bot.push(onG(0.615,U(u),1.024))}
+    tube([...top,...bot.reverse(),top[0]],0.0035,glowR);
+    for(const x of[0.52,0.62]){const ys=[];for(let y=0.3;y<=0.9;y+=0.05)ys.push(side(x-0.02*(0.9-y),y,zs,1.006));tube(ys,0.0022,glowR)}
+    /* door shut lines and flush handle */
+    const door=[];for(let y=0.32;y<=0.9;y+=0.04)door.push(side(-0.6+0.04*(y-0.32),y,zs,1.003));
+    const doorB=[];for(let x=-0.58;x<=0.47;x+=0.05)doorB.push(side(x,0.32,zs,1.003));
+    const doorR=[];for(let y=0.32;y<=0.9;y+=0.04)doorR.push(side(0.49-0.03*(y-0.32),y,zs,1.003));
+    tube(door,0.0035,black);tube(doorB,0.0035,black);tube(doorR,0.0035,black);
+    tube([side(0.12,0.835,zs,1.008),side(0.22,0.84,zs,1.008),side(0.31,0.842,zs,1.008)],0.008,chrome);
+    /* front fender gill with two chrome strakes */
+    tube([side(-0.9,0.58,zs,1.004),side(-0.78,0.585,zs,1.004),side(-0.66,0.59,zs,1.004)],0.022,black);
+    for(const y of[0.565,0.605])tube([side(-0.9,y,zs,1.012),side(-0.78,y+0.004,zs,1.012),side(-0.68,y+0.008,zs,1.012)],0.005,chrome);
+    /* sill blade and chrome insert */
+    const xl=[];for(let x=-0.92;x<=0.9;x+=0.08)xl.push(x);tube(xl.map(x=>side(x,0.245,zs,1.012)),0.016,gloss);tube(xl.map(x=>side(x,0.27,zs,1.018)),0.005,chrome);
+    /* headlamp: dark lens, LED brow and two projectors */
+    const hl=[];for(let x=-2.24;x<=-1.9;x+=0.03)hl.push([x,0.3-0.22*(x+2.24)]);
+    patch(-2.235,-1.92,sd?0.6:0.3,sd?0.7:0.4,secB,glass,0.003,1.006);
+    tube(hl.map(([x,u])=>onB(x,U(u),1.01)),0.009,ledW);
+    for(const x of[-2.14,-2.04]){const[px,py,pz]=onB(x,U(0.355-0.01*(x+2.14)*10),1.012);const pr=new THREE.Mesh(new THREE.SphereGeometry(0.022,16,12),ledW);pr.position.set(px,py-0.01,pz);car.add(pr)}
+    /* mirror with stalk */
+    const mh=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),paint);mh.scale.set(0.11,0.045,0.075);mh.position.set(-0.38,0.985,zs*0.95);car.add(mh);
+    const st=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.025,0.16),black);st.position.set(-0.4,0.975,zs*0.86);car.add(st);
+    /* exhaust tips */
+    const ex=new THREE.Mesh(new THREE.CylinderGeometry(0.048,0.048,0.14,28,1,true),chrome);ex.rotation.z=Math.PI/2;ex.position.set(2.22,0.3,zs*0.5);car.add(ex);
+    const exi=new THREE.Mesh(new THREE.CircleGeometry(0.044,24),black);exi.rotation.y=Math.PI/2;exi.position.set(2.27,0.3,zs*0.5);car.add(exi);
+  }
+  /* rear: full-width light bar on a dark red lens, diffuser with fins */
+  patch(2.19,2.26,0.3,0.7,secB,lensR,0.004,1.01);
+  {const pts=[];for(let u=0.3;u<=0.701;u+=0.025)pts.push(onB(2.245,u,1.012));tube(pts,0.011,ledR)}
+  const dif=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.06,1.25),gloss);dif.position.set(2.1,0.24,0);car.add(dif);
+  for(let i=-2;i<=2;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.07,0.012),satin);f.position.set(2.1,0.25,i*0.18);car.add(f)}
+  /* front: honeycomb intake with chrome surround, splitter, corner intakes */
+  const ik=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.16),fm(new THREE.MeshStandardMaterial({map:hexT,roughness:0.6,metalness:0.4})));ik.rotation.y=-Math.PI/2;ik.position.set(-2.268,0.40,0);car.add(ik);
+  tube([[-2.262,0.482,-0.54],[-2.282,0.484,0],[-2.262,0.482,0.54]],0.006,chrome);
+  for(const zs of[-1,1]){const ci=new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.13),ik.material);ci.position.set(-2.2,0.36,zs*0.74);ci.rotation.y=-Math.PI/2+zs*0.6;car.add(ci)}
+  
+
+  /* ---- wheels: lathed tyre with tread, Y-spoke rim, disc, lug nuts, caliper ---- */
+  const treadT=canvasTex(1024,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#000';const n=96;for(let i=0;i<n;i++){const a=i/n*w;x.beginPath();x.moveTo(a,16);x.lineTo(a+5,16);x.lineTo(a+14,48);x.lineTo(a+9,48);x.fill()}x.fillRect(0,30,w,3)});
+  const tyreP=[[0.236,-0.118],[0.27,-0.124],[0.31,-0.126],[0.336,-0.119],[0.351,-0.102],[0.356,-0.075],[0.356,-0.058],[0.349,-0.055],[0.349,-0.045],[0.356,-0.042],[0.356,-0.006],[0.349,-0.004],[0.349,0.004],[0.356,0.006],[0.356,0.042],[0.349,0.045],[0.349,0.055],[0.356,0.058],[0.356,0.075],[0.351,0.102],[0.336,0.119],[0.31,0.126],[0.27,0.124],[0.236,0.118]].map(([r,y])=>new THREE.Vector2(r,y));
+  const tyreG=new THREE.LatheGeometry(tyreP,120);
+  const tyreM=fm(new THREE.MeshStandardMaterial({color:0x111113,roughness:0.88,bumpMap:treadT,bumpScale:0.004}));
+  const spokeShape=new THREE.Shape();spokeShape.moveTo(-0.018,0.05);spokeShape.lineTo(0.018,0.05);spokeShape.lineTo(0.013,0.222);spokeShape.lineTo(-0.013,0.222);spokeShape.lineTo(-0.018,0.05);
+  const spokeG=new THREE.ExtrudeGeometry(spokeShape,{depth:0.022,bevelEnabled:true,bevelThickness:0.006,bevelSize:0.005,bevelSegments:3});
+  {const p=spokeG.attributes.position;for(let i=0;i<p.count;i++){const r=p.getY(i);p.setZ(i,p.getZ(i)+0.045*(1-(r-0.05)/0.172))}spokeG.computeVertexNormals()}
+  const calShape=new THREE.Shape();calShape.absarc(0,0,0.215,Math.PI*0.62,Math.PI*0.95,false);calShape.absarc(0,0,0.15,Math.PI*0.95,Math.PI*0.62,true);
+  const calG=new THREE.ExtrudeGeometry(calShape,{depth:0.05,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.012,bevelSegments:4,curveSegments:16});
+  const calM=fm(new THREE.MeshPhysicalMaterial({color:0xc4002e,roughness:0.3,clearcoat:1,envMapIntensity:1}));
+  const discM=fm(new THREE.MeshStandardMaterial({color:0x55555c,metalness:0.9,roughness:0.42,envMapIntensity:1}));
+  const wheels=[];
+  for(const x of AX)for(const zs of[-1,1]){const w=new THREE.Group();
+    const ty=new THREE.Mesh(tyreG,tyreM);ty.rotation.x=Math.PI/2;w.add(ty);
+    const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.232,0.232,0.2,48,1,true),black);barrel.rotation.x=Math.PI/2;w.add(barrel);
+    const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.19,0.024,48),discM);disc.rotation.x=Math.PI/2;disc.position.z=-0.02;w.add(disc);
+    const hat=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.085,0.03,32),black);hat.rotation.x=Math.PI/2;hat.position.z=-0.004;w.add(hat);
+    const cal=new THREE.Mesh(calG,calM);cal.position.z=-0.04;w.add(cal);
+    for(let k=0;k<5;k++)for(const d of[-0.16,0.16]){const sp=new THREE.Mesh(spokeG,chrome);sp.rotation.z=k*Math.PI*2/5+d;sp.position.z=0.03;w.add(sp)}
+    const lip=new THREE.Mesh(new THREE.TorusGeometry(0.229,0.011,10,72),chrome);lip.position.z=0.06;w.add(lip);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(0.205,0.226,72),satin);ring.position.z=0.058;w.add(ring);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(0.058,0.062,0.03,40),chrome);hub.rotation.x=Math.PI/2;hub.position.z=0.098;w.add(hub);
+    const cap=new THREE.Mesh(new THREE.CircleGeometry(0.036,32),gloss);cap.position.z=0.1135;w.add(cap);
+    for(let k=0;k<5;k++){const a=k*Math.PI*2/5+Math.PI/5,n=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,0.016,6),satin);n.rotation.x=Math.PI/2;n.position.set(Math.sin(a)*0.047,Math.cos(a)*0.047,0.116);w.add(n)}
+    if(zs<0)w.rotation.y=Math.PI;
+    if(x<0)cal.rotation.z=0;else cal.rotation.z=Math.PI*0.5;
+    w.position.set(x,WR,zs*(WW(x)-0.16));car.add(w);wheels.push(w)}
+
+  /* ---- CAD drawing: stations and feature lines ---- */
+  const lineM=new THREE.LineBasicMaterial({color:0xd9d4e6,transparent:true,opacity:0.9});
+  const redL=new THREE.LineBasicMaterial({color:0xff2a5c,transparent:true,opacity:1});
+  const lines=new THREE.Group();car.add(lines);
+  const pl=(pts,m)=>lines.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))),m));
+  for(let x=XF+0.1;x<XR;x+=0.32){const r=[];for(let j=0;j<=48;j++)r.push(onB(x,j/48,1));pl(r,lineM)}
+  for(const u of[0.12,0.25,0.38,0.47,0.53,0.62,0.75,0.88]){const r=[];for(let x=XF;x<=XR+1e-6;x+=0.04)r.push(onB(Math.min(x,XR),u,1));pl(r,lineM)}
+  for(const u of[0.05,0.25,0.42,0.58,0.75,0.95]){const r=[];for(let x=GX0;x<=GX1;x+=0.04)r.push(onG(x,u,1));pl(r,lineM)}
+  for(const x of AX)for(const zs of[-1,1]){const r=[];for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;r.push([x+0.355*Math.cos(a),WR+0.355*Math.sin(a),zs*(WW(x)-0.02)])}pl(r,lineM)}
+  for(const zs of[-1,1]){const o=[[0.48,0.3],[0.50,YT(0.5)],[0.505,1.24],[0.625,1.25],[0.63,YT(0.63)],[0.655,0.3],[0.48,0.3]].map(([x,y])=>[x,y,zs*(y>0.95?WW(x)*0.62:WW(x)*1.02)]);pl(o,redL)}
+  const gridM=new THREE.LineBasicMaterial({color:0x8f88b8,transparent:true,opacity:0.22});
+  const grid=new THREE.Group();for(let i=-6;i<=6;i++)grid.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(i*0.5,0,-1.6),new THREE.Vector3(i*0.5,2,-1.6)]),gridM));
+  for(let j=0;j<=5;j++)grid.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-3,j*0.4,-1.6),new THREE.Vector3(3,j*0.4,-1.6)]),gridM));car.add(grid);
+
+  /* ---- studio floor: warm cream pool of light and contact shadow ---- */
+  const tex=(f)=>{const c=document.createElement('canvas');c.width=c.height=256;f(c.getContext('2d'));return new THREE.CanvasTexture(c)};
+  const pool=new THREE.Mesh(new THREE.PlaneGeometry(16,9),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:tex(x=>{const g=x.createRadialGradient(128,128,4,128,128,128);g.addColorStop(0,'rgba(239,224,207,0.42)');g.addColorStop(0.35,'rgba(239,224,207,0.14)');g.addColorStop(1,'rgba(239,224,207,0)');x.fillStyle=g;x.fillRect(0,0,256,256)})}));
+  pool.rotation.x=-Math.PI/2;pool.position.y=-0.005;scene.add(pool);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(5.4,2.5),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:0,map:tex(x=>{const g=x.createRadialGradient(128,128,8,128,128,128);g.addColorStop(0,'rgba(0,0,0,0.95)');g.addColorStop(0.6,'rgba(0,0,0,0.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256)})}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=0.002;scene.add(shadow);
+
+
+  /* ---- pencil-on-paper pass: hatching shader, inked outlines, graphite shadow ---- */
+  for(const m of fadeM){m.opacity=1;m.transparent=false}
+  const pcv=$('pen'),pen=new THREE.WebGLRenderer({canvas:pcv,antialias:true,alpha:true});pen.setPixelRatio(Math.min(devicePixelRatio,2));pen.setClearColor(0x000000,0);pen.autoClear=false;
+  const penVS='varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
+  const penFS=`uniform vec3 uCol;uniform float uInk;uniform float uGl;uniform vec3 uL;varying vec3 vN;varying vec3 vV;
+    float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    float ln(vec2 p,float a,float sp,float w){float v=dot(p,vec2(cos(a),sin(a)))/sp;float f=abs(fract(v)-0.5)*2.0;return 1.0-smoothstep(w,w+0.35,f);}
+    void main(){vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(vV),L=normalize(uL),R=reflect(-V,N);
+      float d=max(dot(N,L),0.0);
+      float sky=smoothstep(0.04,0.26,R.y);
+      float band=smoothstep(0.5,0.56,R.y)*(1.0-smoothstep(0.7,0.76,R.y));
+      float s=pow(max(dot(reflect(-L,N),V),0.0),40.0);
+      float fr=pow(1.0-max(dot(N,V),0.0),2.5);
+      float streak=smoothstep(0.27,0.3,R.y)*(1.0-smoothstep(0.35,0.39,R.y))+0.8*smoothstep(0.62,0.64,R.y)*(1.0-smoothstep(0.66,0.69,R.y));
+      float dark=uInk*(1.0-0.22*d)-uGl*(0.3*sky-0.2*band)-uGl*0.75*streak-1.6*s*(0.3+uGl)+uGl*0.2*fr;
+      dark=clamp(dark,0.0,1.0);
+      vec2 p=gl_FragCoord.xy;float g=hs(floor(p/1.2));
+      float st=ln(p,0.9,3.2,0.35);
+      float k=pow(dark,1.08)*(0.84+0.16*g)+(st-0.5)*0.24*dark*(1.0-dark);
+      k=clamp(k,0.0,1.0);
+      gl_FragColor=vec4(mix(vec3(0.965,0.94,0.905),uCol,k*0.97),1.0);}`;
+  const GR=new THREE.Color(0x1d1b20),RD=new THREE.Color(0xc0122f);
+  const penMat=(ink,col,gl)=>new THREE.ShaderMaterial({uniforms:{uCol:{value:col},uInk:{value:ink},uGl:{value:gl},uL:{value:new THREE.Vector3(-0.35,0.85,0.45)}},vertexShader:penVS,fragmentShader:penFS,side:THREE.DoubleSide});
+  const inkOf=new Map([[paint,[1,GR,1]],[glass,[1,GR,0.9]],[chrome,[0.5,GR,1.6]],[satin,[0.5,GR,0.8]],[black,[0.92,GR,0.2]],[gloss,[0.9,GR,0.6]],[pill,[0.85,RD,0.8]],[glowR,[1,RD,0]],[ledW,[0,GR,0]],[ledR,[0.95,RD,0]],[lensR,[0.8,RD,0.8]],[tyreM,[0.9,GR,0]],[calM,[0.8,RD,0.5]],[discM,[0.55,GR,0.3]]]);
+  const pcache=new Map(),penOf=m=>{if(!pcache.has(m)){const[i,c,gl]=inkOf.get(m)||[0.9,GR,0.3];pcache.set(m,penMat(i,c,gl))}return pcache.get(m)};
+  const meshes=[];car.traverse(o=>{if(o.isMesh){o.userData.real=o.material;o.userData.pen=penOf(o.material);meshes.push(o)}});
+  const olMat=new THREE.ShaderMaterial({uniforms:{uW:{value:1.5},uRes:{value:new THREE.Vector2(1,1)}},side:THREE.BackSide,
+    vertexShader:'uniform float uW;uniform vec2 uRes;void main(){vec4 c=projectionMatrix*modelViewMatrix*vec4(position,1.0);vec3 n=normalMatrix*normal;vec2 o=(projectionMatrix*vec4(n,0.0)).xy;o=o/max(length(o),1e-5);c.xy+=o*uW*c.w*2.0/uRes;gl_Position=c;}',
+    fragmentShader:'void main(){gl_FragColor=vec4(0.11,0.10,0.12,1.0);}'});
+  const olScene=new THREE.Scene();car.updateMatrixWorld(true);
+  for(const m of meshes){if(!m.geometry.attributes.normal)continue;const o=new THREE.Mesh(m.geometry,olMat);o.matrixAutoUpdate=false;o.matrix.copy(m.matrixWorld);olScene.add(o)}
+  const penSh=new THREE.Mesh(new THREE.PlaneGeometry(6.2,3),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,map:tex(x=>{const g=x.createRadialGradient(128,128,10,128,128,128);g.addColorStop(0,'rgba(38,34,38,0.7)');g.addColorStop(0.55,'rgba(38,34,38,0.28)');g.addColorStop(1,'rgba(38,34,38,0)');x.fillStyle=g;x.fillRect(0,0,256,256);x.globalCompositeOperation='source-atop';x.strokeStyle='rgba(20,18,22,0.5)';x.lineWidth=1.2;for(let i=-256;i<256;i+=4){x.beginPath();x.moveTo(i,256);x.lineTo(i+256,0);x.stroke()}})}));
+  penSh.rotation.x=-Math.PI/2;penSh.position.y=0.003;scene.add(penSh);
+  const mode=pn=>{for(const m of meshes)m.material=pn?m.userData.pen:m.userData.real;pool.visible=!pn;shadow.visible=!pn;penSh.visible=pn};
+  lines.visible=false;grid.visible=false;
+  const stage=$('stage'),studio=$('studio'),sweep=$('sweep'),capEl=document.querySelector('.cap');let capR=400;new ResizeObserver(()=>{capR=capEl.getBoundingClientRect().right}).observe(capEl);
+  const prog=document.querySelector('.prog'),hero=document.querySelector('.hero'),steps=[...document.querySelectorAll('.step')],bars=[...document.querySelectorAll('.prog span')],call=$('call'),over=$('over');
+  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+  let W=0,H=0,mx=0,cur=-1,penDirty=false;
+  const size=()=>{const r=cv.getBoundingClientRect();W=r.width;H=r.height;renderer.setSize(W,H,false);pen.setSize(W,H,false);olMat.uniforms.uRes.value.set(W,H);cam.aspect=W/H;
+    if(W>900)cam.setViewOffset(W,H,-W*0.15,-H*0.03,W,H);else cam.setViewOffset(W,H,0,-H*0.17,W,H);cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(size);ro.observe(cv);
+  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-0.5},{passive:true});
+  const v=new THREE.Vector3();
+  const frame=time=>{
+    const rect=hero.getBoundingClientRect(),span=hero.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,-rect.top/span));
+    if(rect.bottom>0&&rect.top<innerHeight){
+      const wp=ss(0.12,0.5,p),X=-20+wp*180,onP=wp<1&&((X-40)/100*W)<capR*0.5;
+      const mk=wp>=1?'none':`linear-gradient(100deg,#000 ${X-45}%,#0000 ${X}%)`;studio.style.maskImage=mk;studio.style.webkitMaskImage=mk;sweep.style.left=(X-22)+'%';sweep.style.opacity=wp>0.02&&wp<0.98?1:0;
+      stage.classList.toggle('drawn',onP);document.body.classList.toggle('onpaper',onP&&rect.bottom>90);
+      const asp=W/H,fit=Math.max(W>900?10.4:7.4,2.7/(Math.tan(14*Math.PI/180)*Math.max(asp,0.3)));
+      const q=ss(0.08,0.97,p),th=-0.75-2.3*q+mx*0.1+(p>0.97?Math.sin(time/3500)*0.06:0),ph=0.24-0.13*ss(0.3,1,p),rr=fit;
+      cam.position.set(rr*Math.sin(th)*Math.cos(ph),0.58+rr*Math.sin(ph),rr*Math.cos(th)*Math.cos(ph));cam.lookAt(0,0.58,0);
+      prog.style.opacity=p<0.97?1:0;const s=p<0.3?0:p<0.64?1:2;if(s!==cur){cur=s;steps.forEach((e,i)=>e.classList.toggle('on',i===s));bars.forEach((e,i)=>e.classList.toggle('on',i<=s))}
+      const zs=cam.position.z>=0?1:-1;v.set(0.57,1.04,zs*0.7).applyMatrix4(car.matrixWorld).project(cam);
+      const lx=(v.x*0.5+0.5)*W,ly=(-v.y*0.5+0.5)*H,show=Math.abs(cam.position.z)>rr*0.35&&lx>(W>900?W*0.42:0)&&lx<W-40&&p<0.995,card=show&&W>900;
+      const cx=Math.min(W-(W>900?250:205),lx+70),cy=Math.max(70,ly-150);
+      call.style.left=cx+'px';call.style.top=cy+'px';call.style.opacity=card?1:0;
+      over.innerHTML=show?`<circle cx="${lx}" cy="${ly}" r="5" fill="#ff1a4f"/><circle cx="${lx}" cy="${ly}" r="11" fill="none" stroke="#ff1a4f" stroke-opacity=".5"/>${card?`<path d="M${lx} ${ly}L${cx-14} ${cy+26}H${cx}" fill="none" stroke="${onP?'#3a3438':'#efe0cf'}" stroke-opacity=".7"/>`:''}`:'';
+      if(wp<1){mode(true);pen.clear();pen.render(olScene,cam);pen.render(scene,cam);penDirty=true}else if(penDirty){pen.clear();penDirty=false}
+      if(wp>0){mode(false);renderer.render(scene,cam)}}
+    requestAnimationFrame(frame)};
+  size();requestAnimationFrame(frame);$('load').remove();
+}catch(err){$('load').textContent='3D view unavailable in this browser';console.error(err)}
+
+/* ================= presentation deck ================= */
+const deck=$('deck'),dots=[...$('dots').children];
+const go=d=>deck.scrollBy({left:d*deck.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1));
+deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+deck.addEventListener('scroll',()=>{const i=Math.round(deck.scrollLeft/(deck.clientWidth+20));dots.forEach((d,k)=>d.classList.toggle('on',k===i));$('dcount').textContent=(i+1)+' / 4'},{passive:true});
+
+/* ================= thickness explorer ================= */
+const sv1=$('sv1');
+const draw1=()=>{const W=sv1.clientWidth,H=sv1.clientHeight;if(!W)return;
+  const m={l:50,r:18,t:16,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b,t0=S.t0,s00=(S.ys0+S.u0)/2,s01=(S.ys1+S.u1)/2;
+  const f={m:t=>t/t0,D:t=>(t/t0)**3,Mp:t=>S.ys1/S.ys0*(t/t0)**2,Pm:t=>s01/s00*(t/t0)**(5/3)};
+  const ymax=Math.min(4,Math.max(1.6,Math.ceil(Math.max(f.Mp(1.6),f.Pm(1.6))*2)/2)),st=ymax>2.5?1:0.5;
+  const x=v=>m.l+(v-0.9)/0.7*iw,y=v=>m.t+ih-(Math.min(v,ymax)/ymax)*ih;
+  const path=fn=>{let d='';for(let i=0;i<=70;i++){const t=0.9+i*0.01;d+=(i?'L':'M')+x(t).toFixed(1)+' '+y(fn(t)).toFixed(1)}return d};
+  let g='';for(let v=0;v<=ymax+1e-9;v+=st)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v===1?'#efe0cf':'#2c2936'}" ${v===1?'stroke-dasharray="4 4"':''}/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end">${(v*100).toFixed(0)}%</text>`;
+  for(const v of(W<520?[0.9,1.2,1.5]:[0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6]))g+=`<text x="${x(v)}" y="${H-14}" text-anchor="middle">${v.toFixed(1)}${v===1.6&&W>=520?' mm':''}</text>`;
+  const c=calc();for(const tt of[c.tMp,c.tPm])if(tt>0.9&&tt<1.6)g+=`<line x1="${x(tt)}" x2="${x(tt)}" y1="${y(1)}" y2="${m.t+ih}" stroke="#3b2bff" stroke-dasharray="2 3"/>`;
+  g+=`<path d="${path(f.m)}" fill="none" stroke="#efe0cf" stroke-width="2.5"/><path d="${path(f.D)}" fill="none" stroke="#df0036" stroke-width="2.5"/><path d="${path(f.Mp)}" fill="none" stroke="#3b2bff" stroke-width="3"/><path d="${path(f.Pm)}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  g+=`<line x1="${x(S.t)}" x2="${x(S.t)}" y1="${m.t}" y2="${m.t+ih}" stroke="#fff" stroke-opacity=".7"/>`;
+  for(const [k,col] of[['m','#efe0cf'],['D','#df0036'],['Mp','#3b2bff'],['Pm','#fff']])g+=`<circle cx="${x(S.t)}" cy="${y(f[k](S.t))}" r="5" fill="${col}" stroke="#141219" stroke-width="2"/>`;
+  g+=`<text x="${m.l+6}" y="${y(1)-8}" style="fill:#efe0cf">1.5 mm DP600 reference</text>`;sv1.innerHTML=g};
+const ro1=new ResizeObserver(draw1);ro1.observe(sv1);
+
+/* ================= radar profile ================= */
+const rad=$('rad');
+const axes=c=>[['Lightness',1/c.r],['Bending capacity',c.Mp],['Crush force',c.Pm],['Bending stiffness',c.D],['Buckling resistance',c.B],['Ductility (A80)',c.duc]];
+const drawR=()=>{const W=rad.clientWidth,H=rad.clientHeight;if(!W)return;const c=calc(),A=axes(c),n=A.length,cx=W/2,cy=H/2,R=Math.min(W*0.5-(W<520?74:140),H/2-44);
+  const P=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/n,r=Math.min(v,2)/2*R;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  let g='';for(const v of[0.5,1,1.5,2])g+=`<polygon points="${A.map((_,k)=>P(k,v).join(',')).join(' ')}" fill="none" stroke="${v===1?'url(#sil)':'#2c2936'}" stroke-width="${v===1?2.5:1}"/>`;
+  g=`<defs><linearGradient id="sil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#9a9aa4"/><stop offset=".6" stop-color="#f2f2f5"/><stop offset="1" stop-color="#8d8d96"/></linearGradient></defs>`+g;
+  A.forEach((_,k)=>{const[x,y]=P(k,2);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#2c2936"/>`});
+  for(const v of[1,2]){const a=-Math.PI/2+Math.PI/n,r=v/2*R;g+=`<text x="${cx+r*Math.cos(a)+6}" y="${cy+r*Math.sin(a)}" style="font-size:12px">${v*100}%</text>`}
+  g+=`<polygon points="${A.map((a,k)=>P(k,a[1]).join(',')).join(' ')}" fill="#df0036" fill-opacity=".22" stroke="#df0036" stroke-width="2.5"/>`;
+  A.forEach((a,k)=>{const[x,y]=P(k,a[1]);g+=`<circle cx="${x}" cy="${y}" r="5" fill="${a[1]>=1?'#efe0cf':'#df0036'}" stroke="#0e0d12" stroke-width="2"/>`;
+    const ang=-Math.PI/2+k*2*Math.PI/n,lx=cx+(R+16)*Math.cos(ang),ly=cy+(R+16)*Math.sin(ang),an=Math.abs(Math.cos(ang))<0.2?'middle':Math.cos(ang)>0?'start':'end';
+    const dy=Math.sin(ang)<-0.5?-18:Math.sin(ang)>0.5?14:0;
+    g+=`<text x="${lx}" y="${ly+dy}" text-anchor="${an}" style="fill:#f6f1ea;font-weight:600">${W<520?['Lightness','Bending cap.','Crush','Stiffness','Buckling','Ductility'][k]:a[0]}</text><text x="${lx}" y="${ly+dy+17}" text-anchor="${an}" style="fill:${a[1]>=1?'#efe0cf':'#df0036'}">${(a[1]*100).toFixed(0)}%</text>`});
+  rad.innerHTML=g;
+  $('bars').innerHTML=A.map(a=>{const v=Math.min(a[1],2),l=Math.min(v,1)/2*100,r=Math.max(v,1)/2*100;return`<div class="bar"><span>${a[0]}</span><span class="track"><i style="left:${l}%;width:${r-l}%;background:${a[1]>=1?'var(--cream)':'var(--red)'}"></i></span><b style="color:${a[1]>=1?'var(--cream)':'var(--red)'}">${(a[1]*100).toFixed(0)}%</b></div>`}).join('')};
+const ro3=new ResizeObserver(drawR);ro3.observe(rad);
+
+const upd=()=>{const c=calc();$('tOut').textContent=S.t.toFixed(2)+' mm';$('t2o').textContent=S.t.toFixed(2)+' mm';
+  for(const id of['t','t2']){$(id).value=S.t;$(id).style.setProperty('--v',((S.t-0.9)/0.7*100)+'%')}
+  $('rM').textContent=(c.r<1?'−':'+')+Math.abs((1-c.r)*100).toFixed(1)+'%';
+  $('rMl').textContent=`Mass, ${Math.abs(c.kg).toFixed(2)} kg ${c.kg>=0?'saved':'added'} per sheet`;
+  $('rMp').textContent=pct(c.Mp-1);$('rPm').textContent=pct(c.Pm-1);$('rD').textContent=pct(c.D-1);
+  $('cMp').className=c.Mp>=1?'good':'bad';$('cPm').className=c.Pm>=1?'good':'bad';
+  $('eqNote').textContent=`Strength-equivalent DP980 gauge: ${c.tMp.toFixed(2)} mm for equal plastic bending (${((1-c.tMp/S.t0)*100).toFixed(0)}% lighter), ${c.tPm.toFixed(2)} mm for equal crush force (${((1-c.tPm/S.t0)*100).toFixed(0)}% lighter), 1.50 mm for equal stiffness. Dotted blue lines mark the first two.`;
+  draw1();drawR()};
+for(const id of['t','t2'])$(id).addEventListener('input',e=>{S.t=+e.target.value;upd()});
+const ids={ys0:'ys0',ys1:'ys1',uts0:'u0',uts1:'u1',a0:'a0',a1:'a1',area:'area'};
+for(const [id,k] of Object.entries(ids))$(id).addEventListener('input',e=>{const val=+e.target.value;if(val>0){S[k]=val;document.querySelectorAll('[data-pre]').forEach(b=>b.classList.remove('on'));upd()}});
+const pres={min:[330,590,20,590,980,10],mid:[380,645,20,665,1055,10],phs:[330,590,20,1100,1500,6]};
+document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const v=pres[b.dataset.pre];[S.ys0,S.u0,S.a0,S.ys1,S.u1,S.a1]=v;
+  ['ys0','uts0','a0','ys1','uts1','a1'].forEach((id,i)=>$(id).value=v[i]);document.querySelectorAll('[data-pre]').forEach(x=>x.classList.toggle('on',x===b));upd()}));
+
+/* ================= decision matrix ================= */
+const C=[{n:'Crashworthiness',w:40,s:[3,4],c:'#3b2bff'},{n:'Formability',w:25,s:[4,2],c:'#df0036'},{n:'Lightweighting',w:20,s:[2,4],c:'#efe0cf'},{n:'Cost',w:15,s:[3,3],c:'#8e8aa8'}];
+const crit=$('crit');
+crit.insertAdjacentHTML('beforeend',C.map((c,i)=>`<div class="cr"><span>${c.n}</span><span class="w"><input type="range" id="w${i}" min="0" max="100" value="${c.w}" aria-label="${c.n} weight"><output id="wo${i}"></output></span>`+
+  [0,1].map(g=>`<span class="stp" aria-label="${c.n} score ${g?'DP980':'DP600'}"><button data-i="${i}" data-g="${g}" data-d="-1" aria-label="lower">−</button><span id="sc${i}${g}"></span><button data-i="${i}" data-g="${g}" data-d="1" aria-label="higher">+</button></span>`).join('')+'</div>').join(''));
+const norm=()=>{const t=C.reduce((a,c)=>a+c.w,0)||1;return C.map(c=>c.w/t*100)};
+const score=(w,g)=>C.reduce((a,c,i)=>a+w[i]*c.s[g],0)/100;
+const sv2=$('sv2');
+const draw2=()=>{const W=sv2.clientWidth,H=sv2.clientHeight;if(!W)return;const w=norm();
+  const m={l:46,r:16,t:14,b:38},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const diff=(k,x)=>{const rest=100-w[k];return C.reduce((a,c,i)=>a+(i===k?x:(rest>0?w[i]/rest*(100-x):(100-x)/3))*(c.s[1]-c.s[0]),0)/100};
+  let lo=0,hi=0;const cs=[];for(let k=0;k<4;k++){const pts=[];for(let x=0;x<=100;x+=2){const d=diff(k,x);pts.push([x,d]);lo=Math.min(lo,d);hi=Math.max(hi,d)}cs.push(pts)}
+  lo=Math.floor(lo*2)/2-0.1;hi=Math.ceil(hi*2)/2+0.1;
+  const X=v=>m.l+v/100*iw,Y=v=>m.t+(hi-v)/(hi-lo)*ih;
+  let g='';for(let v=Math.ceil(lo*2)/2;v<=hi;v+=0.5)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#efe0cf':'#2c2936'}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v>0?'+':''}${v.toFixed(1)}</text>`;
+  for(const v of(W<520?[0,50,100]:[0,20,40,60,80,100]))g+=`<text x="${X(v)}" y="${H-12}" text-anchor="middle">${v}%</text>`;
+  g+=`<text x="${m.l+8}" y="${m.t+14}">↑ DP980 ahead</text><text x="${m.l+8}" y="${m.t+ih-6}">↓ DP600 ahead</text>`;
+  cs.forEach((pts,k)=>{g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')}" fill="none" stroke="${C[k].c}" stroke-width="2.4"/>`;
+    for(let i=1;i<pts.length;i++)if(Math.sign(pts[i][1])!==Math.sign(pts[i-1][1])&&pts[i][1]!==0){const [x0,d0]=pts[i-1],[x1,d1]=pts[i];const xb=x0-d0*(x1-x0)/(d1-d0);g+=`<path d="M${X(xb)-5} ${Y(0)-5}l10 10m0 -10l-10 10" stroke="${C[k].c}" stroke-width="2"/>`;C[k].be=xb}
+    g+=`<circle cx="${X(w[k])}" cy="${Y(diff(k,w[k]))}" r="5" fill="${C[k].c}" stroke="#141219" stroke-width="2"/>`});
+  sv2.innerHTML=g};
+const ro2=new ResizeObserver(draw2);ro2.observe(sv2);
+const upd2=()=>{const w=norm();C.forEach((c,i)=>{$('wo'+i).textContent=w[i].toFixed(0)+'%';$('w'+i).style.setProperty('--v',c.w+'%');$('sc'+i+'0').textContent=c.s[0];$('sc'+i+'1').textContent=c.s[1];c.be=null});
+  const a=score(w,0),b=score(w,1);$('s0').textContent=a.toFixed(2);$('s1').textContent=b.toFixed(2);$('b0').style.width=a/5*100+'%';$('b1').style.width=b/5*100+'%';
+  draw2();const d=b-a;$('verdict').textContent=Math.abs(d)<0.005?'A tie: the evidence cannot separate the two grades.':`${d>0?'DP980':'DP600'} ranked higher by ${Math.abs(d).toFixed(2)} points.`;
+  $('key2').innerHTML=C.map(c=>`<span><i style="background:${c.c}"></i>${c.n}${c.be!=null?` flips at ${c.be.toFixed(0)}%`:''}</span>`).join('')};
+crit.addEventListener('input',e=>{if(e.target.type==='range'){C[+e.target.id.slice(1)].w=+e.target.value;document.querySelectorAll('[data-w]').forEach(b=>b.classList.remove('on'));upd2()}});
+crit.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const c=C[+b.dataset.i];c.s[+b.dataset.g]=Math.min(5,Math.max(1,c.s[+b.dataset.g]+ +b.dataset.d));upd2()});
+document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{b.dataset.w.split(',').forEach((v,i)=>{C[i].w=+v;$('w'+i).value=v});document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));upd2()}));
+
+upd();upd2();
+}
+</script>
+</body>
+</html>
